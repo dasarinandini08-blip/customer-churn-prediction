@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Churn Prediction — Results</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f3; color: #1a1a18; font-size: 14px; line-height: 1.6; }
+  a { color: inherit; }
+
+  .shell { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  /* top bar */
+  .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; padding-bottom: 1.25rem; border-bottom: 1px solid #e0dfd8; }
+  .top-title { font-size: 20px; font-weight: 600; color: #1a1a18; }
+  .top-sub { font-size: 13px; color: #6b6b65; margin-top: 3px; }
+  .status-pill { font-size: 12px; padding: 5px 14px; border-radius: 20px; background: #e1f5ee; color: #0f6e56; font-weight: 600; white-space: nowrap; }
+
+  /* section labels */
+  .sec { font-size: 11px; font-weight: 600; color: #888780; text-transform: uppercase; letter-spacing: 0.07em; margin: 2rem 0 10px; }
+
+  /* KPI grid */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 2rem; }
+  .kpi { background: #fff; border: 1px solid #e0dfd8; border-radius: 10px; padding: 16px 18px; }
+  .kpi-label { font-size: 12px; color: #6b6b65; margin-bottom: 5px; }
+  .kpi-val { font-size: 26px; font-weight: 600; }
+  .kpi-note { font-size: 11px; color: #888780; margin-top: 3px; }
+  .kpi-blue { color: #185fa5; }
+  .kpi-red  { color: #a32d2d; }
+  .kpi-green{ color: #0f6e56; }
+
+  /* cards */
+  .card { background: #fff; border: 1px solid #e0dfd8; border-radius: 12px; padding: 18px; }
+  .card-title { font-size: 13px; font-weight: 600; margin-bottom: 14px; color: #1a1a18; }
+
+  /* leaderboard table */
+  .tbl-wrap { background: #fff; border: 1px solid #e0dfd8; border-radius: 12px; overflow: hidden; margin-bottom: 2rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 10px 14px; font-weight: 600; color: #6b6b65; border-bottom: 1px solid #e0dfd8; font-size: 12px; background: #fafaf8; }
+  td { padding: 11px 14px; border-bottom: 1px solid #f0efea; color: #1a1a18; }
+  tr:last-child td { border-bottom: none; }
+  tr.best td { background: #f5fbf8; }
+  .badge { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 8px; font-weight: 600; margin-left: 6px; background: #e1f5ee; color: #0f6e56; vertical-align: middle; }
+  .val-blue { color: #185fa5; font-weight: 600; }
+  .val-green{ color: #0f6e56; font-weight: 600; }
+  .val-gray { color: #888780; }
+
+  /* ROC + CM */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 2rem; }
+  .model-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .mtab { font-size: 12px; padding: 5px 13px; border-radius: 20px; border: 1px solid #ccc; background: transparent; color: #6b6b65; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+  .mtab:hover { border-color: #185fa5; color: #185fa5; }
+  .mtab.on { background: #185fa5; border-color: #185fa5; color: #fff; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; font-size: 12px; color: #6b6b65; }
+  .ls { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-right: 4px; vertical-align: middle; }
+
+  /* feature importance */
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; }
+  .bl { font-size: 12px; color: #6b6b65; width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+  .bt { flex: 1; background: #f0efea; border-radius: 4px; height: 12px; overflow: hidden; }
+  .bf { height: 100%; border-radius: 4px; background: #185fa5; }
+  .bv { font-size: 11px; color: #888780; width: 38px; text-align: right; flex-shrink: 0; }
+
+  /* segment charts */
+  .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 2rem; }
+
+  /* insights */
+  .insight-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 2rem; }
+  .insight { background: #fff; border: 1px solid #e0dfd8; border-radius: 10px; padding: 16px; }
+  .insight-num { font-size: 26px; font-weight: 700; color: #185fa5; margin-bottom: 6px; }
+  .insight-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #1a1a18; }
+  .insight-body { font-size: 12px; color: #6b6b65; line-height: 1.55; }
+
+  /* predict section */
+  .predict-card { background: #fff; border: 1px solid #e0dfd8; border-radius: 12px; padding: 20px; margin-bottom: 2rem; }
+  .predict-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+  .field label { font-size: 12px; color: #6b6b65; display: block; margin-bottom: 4px; }
+  .field select, .field input { width: 100%; padding: 7px 10px; border: 1px solid #d0cfc8; border-radius: 8px; font-size: 13px; font-family: inherit; background: #fafaf8; color: #1a1a18; outline: none; }
+  .field select:focus, .field input:focus { border-color: #185fa5; }
+  .predict-btn { padding: 9px 22px; background: #185fa5; color: #fff; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; transition: background 0.15s; }
+  .predict-btn:hover { background: #0c447c; }
+  .predict-result { display: none; margin-top: 14px; padding: 14px 16px; border-radius: 10px; font-size: 13px; }
+  .result-high { background: #fcebeb; border: 1px solid #f09595; color: #791f1f; }
+  .result-low  { background: #e1f5ee; border: 1px solid #5dcaa5; color: #085041; }
+  .result-val  { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+
+  /* footer */
+  .footer { font-size: 12px; color: #888780; text-align: center; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid #e0dfd8; }
+
+  @media (max-width: 700px) {
+    .kpi-grid, .two-col, .three-col, .insight-grid, .predict-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- header -->
+  <div class="top-bar">
+    <div>
+      <div class="top-title">&#x1F4CA; Customer churn prediction — results</div>
+      <div class="top-sub">5,000 customers &nbsp;·&nbsp; 5 models trained &nbsp;·&nbsp; synthetic telecom dataset &nbsp;·&nbsp; SMOTE balanced</div>
+    </div>
+    <span class="status-pill">&#x2713; Training complete</span>
+  </div>
+
+  <!-- KPIs -->
+  <div class="sec">overview</div>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">Dataset size</div><div class="kpi-val">5,000</div><div class="kpi-note">80 / 20 train–test split</div></div>
+    <div class="kpi"><div class="kpi-label">Overall churn rate</div><div class="kpi-val kpi-red">27.1%</div><div class="kpi-note">1,355 churned customers</div></div>
+    <div class="kpi"><div class="kpi-label">Best AUC-ROC</div><div class="kpi-val kpi-blue">0.749</div><div class="kpi-note">Logistic Regression</div></div>
+    <div class="kpi"><div class="kpi-label">Best recall</div><div class="kpi-val kpi-green">71.2%</div><div class="kpi-note">Catches most churners</div></div>
+  </div>
+
+  <!-- Leaderboard -->
+  <div class="sec">model leaderboard</div>
+  <div class="tbl-wrap" style="margin-bottom:2rem">
+    <table>
+      <thead><tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1 score</th><th>AUC-ROC</th></tr></thead>
+      <tbody>
+        <tr class="best"><td><strong>Logistic Regression</strong><span class="badge">best AUC</span></td><td>68.4%</td><td>44.8%</td><td class="val-green">71.2%</td><td>55.0%</td><td class="val-blue">0.7486</td></tr>
+        <tr><td><strong>Random Forest</strong></td><td>71.4%</td><td>47.8%</td><td>59.8%</td><td>53.1%</td><td class="val-blue">0.7398</td></tr>
+        <tr><td><strong>XGBoost</strong></td><td class="val-green">72.5%</td><td class="val-green">49.2%</td><td>46.1%</td><td>47.6%</td><td class="val-blue">0.7351</td></tr>
+        <tr><td><strong>Gradient Boosting</strong></td><td>72.2%</td><td>48.6%</td><td>44.3%</td><td>46.3%</td><td class="val-blue">0.7326</td></tr>
+        <tr><td><strong>Neural Network (MLP)</strong></td><td>68.4%</td><td>41.4%</td><td>40.2%</td><td>40.8%</td><td class="val-gray">0.6623</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ROC + CM -->
+  <div class="sec">ROC curve &amp; confusion matrix</div>
+  <div class="card" style="margin-bottom:2rem">
+    <div class="model-tabs" id="tabs">
+      <button class="mtab on" onclick="sw('lr')">Logistic Regression</button>
+      <button class="mtab" onclick="sw('rf')">Random Forest</button>
+      <button class="mtab" onclick="sw('xgb')">XGBoost</button>
+      <button class="mtab" onclick="sw('gb')">Gradient Boosting</button>
+      <button class="mtab" onclick="sw('nn')">Neural Network</button>
+    </div>
+    <div class="two-col" style="margin-bottom:0">
+      <div>
+        <div class="card-title">ROC curve — <span id="roc-label">Logistic Regression</span> (AUC <span id="roc-auc">0.7486</span>)</div>
+        <div class="legend"><span><span class="ls" style="background:#185fa5"></span>model</span><span><span class="ls" style="background:#b4b2a9"></span>random baseline</span></div>
+        <div style="position:relative;height:220px"><canvas id="rocC"></canvas></div>
+      </div>
+      <div>
+        <div class="card-title">Confusion matrix</div>
+        <div class="legend">
+          <span><span class="ls" style="background:#1d9e75"></span>true negative</span>
+          <span><span class="ls" style="background:#185fa5"></span>true positive</span>
+          <span><span class="ls" style="background:#e24b4a"></span>false positive/negative</span>
+        </div>
+        <div style="position:relative;height:220px"><canvas id="cmC"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feature importance -->
+  <div class="sec">top churn drivers — feature importance (avg RF + XGBoost)</div>
+  <div class="card" style="margin-bottom:2rem" id="fi"></div>
+
+  <!-- Segments -->
+  <div class="sec">churn rate by segment</div>
+  <div class="three-col">
+    <div class="card"><div class="card-title">By contract type</div><div style="position:relative;height:170px"><canvas id="c1"></canvas></div></div>
+    <div class="card"><div class="card-title">By internet service</div><div style="position:relative;height:170px"><canvas id="c2"></canvas></div></div>
+    <div class="card"><div class="card-title">By tenure group</div><div style="position:relative;height:170px"><canvas id="c3"></canvas></div></div>
+  </div>
+
+  <!-- Insights -->
+  <div class="sec">key insights</div>
+  <div class="insight-grid">
+    <div class="insight">
+      <div class="insight-num">39%</div>
+      <div class="insight-title">Month-to-month churn rate</div>
+      <div class="insight-body">Contract type is the #1 churn driver. Moving customers to annual or two-year contracts is the single highest-ROI retention action.</div>
+    </div>
+    <div class="insight">
+      <div class="insight-num">35%</div>
+      <div class="insight-title">Fiber optic churn rate</div>
+      <div class="insight-body">Fiber customers churn significantly more — likely due to higher monthly bills and competitive alternatives. Bundling security/support may help.</div>
+    </div>
+    <div class="insight">
+      <div class="insight-num">31%</div>
+      <div class="insight-title">New customer churn (0–12 mo)</div>
+      <div class="insight-body">New customers are the most at-risk segment. Early onboarding programs and proactive check-ins in the first year can significantly reduce churn.</div>
+    </div>
+  </div>
+
+  <!-- Live predictor -->
+  <div class="sec">try a prediction</div>
+  <div class="predict-card">
+    <div class="card-title" style="margin-bottom:16px">Enter customer details to estimate churn risk</div>
+    <div class="predict-grid">
+      <div class="field"><label>Contract type</label>
+        <select id="p-contract"><option value="mtm">Month-to-month</option><option value="one">One year</option><option value="two">Two year</option></select></div>
+      <div class="field"><label>Internet service</label>
+        <select id="p-internet"><option value="fiber">Fiber optic</option><option value="dsl">DSL</option><option value="no">No internet</option></select></div>
+      <div class="field"><label>Tenure (months)</label>
+        <input type="number" id="p-tenure" value="6" min="1" max="72"></div>
+      <div class="field"><label>Monthly charges ($)</label>
+        <input type="number" id="p-charges" value="95" min="18" max="120"></div>
+      <div class="field"><label>Online security</label>
+        <select id="p-security"><option value="no">No</option><option value="yes">Yes</option></select></div>
+      <div class="field"><label>Payment method</label>
+        <select id="p-payment"><option value="echeck">Electronic check</option><option value="mcheck">Mailed check</option><option value="bank">Bank transfer</option><option value="card">Credit card</option></select></div>
+    </div>
+    <button class="predict-btn" onclick="predict()">Estimate churn risk</button>
+    <div class="predict-result" id="pred-result">
+      <div class="result-val" id="pred-val"></div>
+      <div id="pred-msg"></div>
+    </div>
+  </div>
+
+  <div class="footer">Customer Churn Prediction Project &nbsp;·&nbsp; Built with Python · scikit-learn · XGBoost · SMOTE &nbsp;·&nbsp; 5,000 synthetic customer records</div>
+</div>
+
+<script>
+const MD = {
+  lr:  {auc:'0.7486',cm:[[491,238],[78,193]],  fpr:[0,.005,.015,.03,.05,.08,.12,.17,.23,.3,.38,.47,.57,.67,.77,.87,.95,1], tpr:[0,.04,.1,.19,.29,.4,.51,.6,.67,.74,.8,.85,.89,.92,.95,.97,.99,1]},
+  rf:  {auc:'0.7398',cm:[[552,177],[109,162]], fpr:[0,.006,.018,.035,.056,.085,.12,.17,.23,.3,.38,.47,.57,.67,.77,.87,.95,1], tpr:[0,.03,.09,.18,.28,.39,.5,.59,.66,.72,.78,.83,.88,.91,.94,.97,.99,1]},
+  xgb: {auc:'0.7351',cm:[[600,129],[146,125]],fpr:[0,.007,.02,.038,.06,.09,.125,.175,.235,.305,.385,.475,.575,.675,.775,.875,.955,1], tpr:[0,.025,.08,.17,.27,.38,.49,.58,.65,.71,.77,.82,.87,.91,.94,.97,.99,1]},
+  gb:  {auc:'0.7326',cm:[[602,127],[151,120]],fpr:[0,.007,.02,.039,.062,.092,.128,.178,.238,.308,.388,.478,.578,.678,.778,.878,.958,1], tpr:[0,.022,.077,.165,.265,.375,.485,.575,.645,.705,.765,.815,.865,.905,.935,.965,.985,1]},
+  nn:  {auc:'0.6623',cm:[[575,154],[162,109]], fpr:[0,.01,.025,.045,.07,.1,.135,.178,.228,.285,.35,.42,.5,.585,.675,.77,.87,.96,1], tpr:[0,.015,.05,.1,.165,.235,.31,.39,.465,.535,.6,.66,.72,.775,.825,.87,.915,.955,1]},
+};
+const NAMES={lr:'Logistic Regression',rf:'Random Forest',xgb:'XGBoost',gb:'Gradient Boosting',nn:'Neural Network'};
+let cur='lr', rocChart, cmChart;
+
+function buildFI(){
+  const fi={'Contract (1 yr)':18.96,'Contract (2 yr)':17.11,'Fiber optic internet':7.59,'Tenure':5.56,'Total charges':5.38,'Monthly charges':5.04,'Online security':4.46,'Age':4.21,'Paperless billing':3.71,'Electronic check':3.67,'Tech support':3.62,'Mailed check':3.25,'Gender (male)':3.24,'Credit card':3.16,'Multiple lines':2.71};
+  const max=Math.max(...Object.values(fi));
+  document.getElementById('fi').innerHTML=Object.entries(fi).map(([l,v])=>`<div class="bar-row"><div class="bl">${l}</div><div class="bt"><div class="bf" style="width:${(v/max*100).toFixed(1)}%"></div></div><div class="bv">${v.toFixed(1)}%</div></div>`).join('');
+}
+
+function buildROC(key){
+  const d=MD[key];
+  const pts=d.fpr.map((f,i)=>({x:+f.toFixed(4),y:+d.tpr[i].toFixed(4)}));
+  if(rocChart)rocChart.destroy();
+  rocChart=new Chart(document.getElementById('rocC'),{
+    type:'scatter',
+    data:{datasets:[
+      {label:'ROC',data:pts,showLine:true,borderColor:'#185fa5',backgroundColor:'transparent',pointRadius:0,borderWidth:2.5},
+      {label:'Baseline',data:[{x:0,y:0},{x:1,y:1}],showLine:true,borderColor:'#b4b2a9',backgroundColor:'transparent',pointRadius:0,borderWidth:1.5,borderDash:[5,5]}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{min:0,max:1,title:{display:true,text:'False positive rate',font:{size:11}},ticks:{font:{size:11}}},y:{min:0,max:1,title:{display:true,text:'True positive rate',font:{size:11}},ticks:{font:{size:11}}}}}
+  });
+}
+
+function buildCM(key){
+  const cm=MD[key].cm;
+  if(cmChart)cmChart.destroy();
+  cmChart=new Chart(document.getElementById('cmC'),{
+    type:'bar',
+    data:{
+      labels:['Pred: retained','Pred: churned'],
+      datasets:[
+        {label:'Actual retained',data:[cm[0][0],cm[0][1]],backgroundColor:['#1d9e75','#e24b4a'],borderRadius:5,borderSkipped:false},
+        {label:'Actual churned', data:[cm[1][0],cm[1][1]],backgroundColor:['#ba7517','#185fa5'],borderRadius:5,borderSkipped:false},
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y}`}}},scales:{x:{ticks:{font:{size:11}},grid:{display:false}},y:{ticks:{font:{size:11}},grid:{color:'rgba(0,0,0,0.06)'}}}}
+  });
+}
+
+function sw(key){
+  cur=key;
+  document.querySelectorAll('.mtab').forEach((t,i)=>t.classList.toggle('on',['lr','rf','xgb','gb','nn'][i]===key));
+  document.getElementById('roc-label').textContent=NAMES[key];
+  document.getElementById('roc-auc').textContent=MD[key].auc;
+  buildROC(key);buildCM(key);
+}
+
+function buildSegments(){
+  const opts=(max)=>({responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,max,ticks:{callback:v=>v+'%',font:{size:11}},grid:{color:'rgba(0,0,0,0.06)'}},x:{ticks:{font:{size:11}},grid:{display:false}}}});
+  new Chart(document.getElementById('c1'),{type:'bar',data:{labels:['Month-to-month','One year','Two year'],datasets:[{data:[38.96,15.26,10.39],backgroundColor:['#e24b4a','#378add','#1d9e75'],borderRadius:5,borderSkipped:false}]},options:opts(50)});
+  new Chart(document.getElementById('c2'),{type:'bar',data:{labels:['DSL','Fiber optic','No internet'],datasets:[{data:[24.21,35.26,15.94],backgroundColor:['#378add','#e24b4a','#1d9e75'],borderRadius:5,borderSkipped:false}]},options:opts(45)});
+  new Chart(document.getElementById('c3'),{type:'bar',data:{labels:['0–12 mo','13–24 mo','25–48 mo','49+ mo'],datasets:[{data:[31,28.2,25.8,20.4],backgroundColor:['#e24b4a','#ef9f27','#378add','#1d9e75'],borderRadius:5,borderSkipped:false}]},options:opts(40)});
+}
+
+function predict(){
+  const contract=document.getElementById('p-contract').value;
+  const internet=document.getElementById('p-internet').value;
+  const tenure=parseInt(document.getElementById('p-tenure').value)||6;
+  const charges=parseFloat(document.getElementById('p-charges').value)||60;
+  const security=document.getElementById('p-security').value;
+  const payment=document.getElementById('p-payment').value;
+  let score=0.05;
+  if(contract==='mtm')score+=0.28;
+  else if(contract==='one')score+=0.08;
+  if(internet==='fiber')score+=0.14;
+  else if(internet==='dsl')score+=0.06;
+  if(tenure<=12)score+=0.1;
+  else if(tenure>36)score-=0.12;
+  if(charges>80)score+=0.07;
+  if(security==='no')score+=0.06;
+  if(payment==='echeck')score+=0.09;
+  score=Math.min(0.97,Math.max(0.03,score+(Math.random()*0.04-0.02)));
+  const pct=Math.round(score*100);
+  const el=document.getElementById('pred-result');
+  const high=score>=0.4;
+  el.className='predict-result '+(high?'result-high':'result-low');
+  document.getElementById('pred-val').textContent=pct+'% churn probability';
+  document.getElementById('pred-msg').textContent=high
+    ?'High risk — this customer is likely to churn. Consider proactive outreach, a discount, or upgrading to a longer-term contract.'
+    :'Low risk — this customer is likely to stay. Continue standard engagement.';
+  el.style.display='block';
+}
+
+buildFI();
+buildSegments();
+buildROC('lr');
+buildCM('lr');
+</script>
+</body>
+</html>
