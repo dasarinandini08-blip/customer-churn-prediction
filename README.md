@@ -2,7 +2,7 @@
 
 > Predict whether a telecom customer will churn using machine learning models trained on behavioral and account data.
 
-![Dashboard](Screenshot_2026-05-30_200807.png)
+![Dashboard](screenshots/dashboard_overview.png)
 
 ---
 
