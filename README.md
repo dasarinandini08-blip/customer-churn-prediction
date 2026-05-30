@@ -80,7 +80,6 @@ The dataset contains **5,000 rows** and **17 columns** generated synthetically t
 
 Five classifiers were trained on a SMOTE-balanced dataset (50/50 churn split in training). Evaluated on a held-out 20% test set.
 
-![Leaderboard](Screenshot_2026-05-30_200807.png)
 
 | Model | Accuracy | Precision | Recall | F1 Score | AUC-ROC |
 |-------|----------|-----------|--------|----------|---------|
@@ -98,8 +97,7 @@ Five classifiers were trained on a SMOTE-balanced dataset (50/50 churn split in 
 
 The dashboard shows interactive ROC curves and confusion matrices for all 5 models. Switch between models using the tab buttons.
 
-![ROC and Confusion Matrix](Screenshot_2026-05-30_200818.png)
-
+![ROC Confusion Matrix](screenshots/roc_confusion_matrix.png)
 - **ROC curve** — plots true positive rate vs false positive rate across all thresholds. A higher AUC means better discrimination.
 - **Confusion matrix** — shows counts of true negatives, true positives, false positives, and false negatives for the default 0.5 threshold.
 
@@ -109,7 +107,7 @@ The dashboard shows interactive ROC curves and confusion matrices for all 5 mode
 
 Feature importance was calculated as the average of Random Forest and XGBoost importances.
 
-![Feature Importance](Screenshot_2026-05-30_200826.png)
+![Feature Importance](screenshots/feature_importance.png)
 
 | Rank | Feature | Importance | Insight |
 |------|---------|------------|---------|
@@ -128,7 +126,7 @@ Feature importance was calculated as the average of Random Forest and XGBoost im
 
 ## Churn Rate by Segment
 
-![Segments](Screenshot_2026-05-30_200834.png)
+![Segment Charts](screenshots/segment_charts.png)
 
 ### By Contract Type
 | Contract | Churn Rate |
@@ -158,7 +156,7 @@ Feature importance was calculated as the average of Random Forest and XGBoost im
 
 The dashboard includes an interactive predictor where you can enter customer details and get an estimated churn probability.
 
-![Predictor](Screenshot_2026-05-30_200845.png)
+![Live Predictor](screenshots/live_predictor.png)
 
 **Input fields and their risk weights:**
 
